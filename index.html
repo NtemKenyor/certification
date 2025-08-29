@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PySphere Certificate Verification Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --secondary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --accent-color: #ff6b6b;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-primary: 0 20px 60px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 30px 80px rgba(102, 126, 234, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-1 { width: 100px; height: 100px; top: 20%; left: 10%; animation-delay: 0s; }
+        .shape-2 { width: 150px; height: 150px; top: 60%; right: 20%; animation-delay: 2s; }
+        .shape-3 { width: 80px; height: 80px; bottom: 20%; left: 30%; animation-delay: 4s; }
+        .shape-4 { width: 120px; height: 120px; top: 30%; right: 10%; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 0.8; }
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow-primary);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .container:hover::before {
+            left: 100%;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .logo-wrapper:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+        }
+
+        .title {
+            font-size: 3.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #f8f9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 20px rgba(255, 255, 255, 0.3);
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.3em;
+            font-weight: 400;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .form-container {
+            margin: 40px 0;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 20px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 400;
+        }
+
+        .input-field:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .verify-btn {
+            position: relative;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .verify-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .verify-btn:hover::before {
+            left: 100%;
+        }
+
+        .verify-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .verify-btn.loading .btn-content {
+            display: none;
+        }
+
+        .verify-btn.loading .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            display: none;
+            backdrop-filter: blur(10px);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 40px;
+            backdrop-filter: blur(15px);
+            text-align: left;
+        }
+
+        .info-section h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .feature-pills {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 25px;
+                margin: 10px;
+            }
+
+            .title {
+                font-size: 2.5em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+            }
+
+            .logo-container {
+                gap: 20px;
+            }
+
+            .feature-pills {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .pill {
+                width: fit-content;
+            }
+        }
+
+        /* Success animation */
+        .success-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: successPop 0.6s ease-out;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-animation">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="floating-shape shape-4"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo-container">
+            <div class="logo-wrapper">
+                <img src="python.png" alt="Python Logo" class="logo">
+            </div>
+            <div class="logo-wrapper">
+                <img src="pysphere.png" alt="PySphere Logo" class="logo">
+            </div>
+        </div>
+        
+        <h1 class="title">Certificate Portal</h1>
+        <p class="subtitle">Verify your Python training achievement and access your digital certificate</p>
+        
+        <div class="feature-pills">
+            <span class="pill"><i class="fas fa-shield-alt"></i> Secure Verification</span>
+            <span class="pill"><i class="fas fa-download"></i> Instant Download</span>
+            <span class="pill"><i class="fas fa-mobile-alt"></i> Mobile Ready</span>
+        </div>
+        
+        <form id="verificationForm" class="form-container" method="POST" action="backend.php">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="fullName" 
+                    name="fullName" 
+                    class="input-field" 
+                    placeholder="Enter your full name as registered"
+                    required
+                    autocomplete="name"
+                >
+            </div>
+            
+            <button type="submit" class="verify-btn" id="verifyBtn">
+                <div class="btn-content">
+                    <i class="fas fa-search"></i>
+                    <span>Verify & Access Certificate</span>
+                </div>
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>Verifying...</span>
+                </div>
+            </button>
+        </form>
+        
+        <div id="errorMessage" class="error-message"></div>
+        
+        <div class="info-section">
+            <h3>
+                <i class="fas fa-info-circle"></i>
+                How It Works
+            </h3>
+            <p>Simply enter your full name exactly as you registered for the Python training program. Our advanced verification system will instantly locate your record and generate your personalized digital certificate with unique serial number and validation details.</p>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced form handling with animations
+        document.getElementById('verificationForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('verifyBtn');
+            const errorDiv = document.getElementById('errorMessage');
+            const nameInput = document.getElementById('fullName');
+            
+            // Clear previous errors with animation
+            if (errorDiv.style.display === 'block') {
+                errorDiv.style.animation = 'none';
+                errorDiv.offsetHeight; // Trigger reflow
+                errorDiv.style.display = 'none';
+            }
+            
+            // Validate input
+            if (!nameInput.value.trim()) {
+                e.preventDefault();
+                showError('Please enter your full name to continue');
+                return;
+            }
+            
+            if (nameInput.value.trim().length < 2) {
+                e.preventDefault();
+                showError('Please enter a valid full name');
+                return;
+            }
+            
+            // Show enhanced loading state
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            // Add pulse effect to container
+            document.querySelector('.container').style.animation = 'pulse 2s infinite';
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            errorDiv.style.animation = 'shake 0.5s ease-in-out';
+            
+            // Reset button state
+            const btn = document.getElementById('verifyBtn');
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            
+            // Remove container pulse
+            document.querySelector('.container').style.animation = 'none';
+            
+            // Auto-hide error after 5 seconds
+            setTimeout(() => {
+                errorDiv.style.opacity = '0';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                    errorDiv.style.opacity = '1';
+                }, 300);
+            }, 5000);
+        }
+
+        // Enhanced input interactions
+        document.getElementById('fullName').addEventListener('input', function(e) {
+            const errorDiv = document.getElementById('errorMessage');
+            if (errorDiv.style.display === 'block') {
+                errorDiv.style.display = 'none';
+            }
+            
+            // Add character validation feedback
+            const value = e.target.value;
+            if (value.length > 0 && value.length < 2) {
+                e.target.style.borderColor = 'rgba(255, 107, 107, 0.5)';
+            } else {
+                e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+            }
+        });
+
+        // Add typing sound effect simulation
+        document.getElementById('fullName').addEventListener('keydown', function() {
+            this.style.transform = 'translateY(-1px)';
+            setTimeout(() => {
+                this.style.transform = 'translateY(-2px)';
+            }, 50);
+        });
+
+        document.getElementById('fullName').addEventListener('keyup', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+
+        // Add entrance animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Stagger animation for elements
+            const elements = ['.logo-container', '.title', '.subtitle', '.feature-pills', '.form-container', '.info-section'];
+            elements.forEach((selector, index) => {
+                const element = document.querySelector(selector);
+                if (element) {
+                    element.style.opacity = '0';
+                    element.style.transform = 'translateY(30px)';
+                    setTimeout(() => {
+                        element.style.transition = 'all 0.6s ease';
+                        element.style.opacity = '1';
+                        element.style.transform = 'translateY(0)';
+                    }, index * 150);
+                }
+            });
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                document.getElementById('verificationForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>
